@@ -1,0 +1,13 @@
+# The course project, SPL and CMSIS stay on the owner's computer.
+/Start/
+/Library/
+/User/stm32f10x_conf.h
+/ML01.uvprojx
+/*.uvoptx
+/*.uvguix.*
+/DebugConfig/
+/EventRecorderStub.scvd
+/Objects/
+/Listings/
+/host-build/
+/build*.log

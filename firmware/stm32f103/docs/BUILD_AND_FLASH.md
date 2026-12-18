@@ -1,0 +1,55 @@
+# 在这台电脑上编译与后续烧录
+
+## 先分清两个按钮
+
+**Build / Rebuild 只在电脑上生成文件。Download 会写芯片，可能覆盖板上原程序。** 本次只完成了前者。接线核实、旧程序是否需要保留及本次写入得到确认前，不点 Download，也不点 Start Debug。准备工程与电脑测试都可以不插 ST-Link。
+
+## 你现在已经有的文件
+
+- 本机目录 `firmware/stm32f103`。双击该目录下 `ML01.uvprojx` 可以看工程。无须去教学目录改代码。
+- 已成功生成的 HEX 在 `Objects/Lite-日期-时间-毫秒/ML01.hex`。同目录有调试用 AXF 和检查内存的 map。选有完整输出和成功记录的那次，失败的目录没有可用固件。
+- 本机 µVision 默认的 MDK Plus 遇到许可证读取错误。**当前可用的是下面的 Lite 脚本**，直接调用同一套 Keil 安装中的 ARMCC 5、ARMASM、ARMLINK、FROMELF。无需改注册表或许可证。此版本 [MDK-Lite](https://www2.keil.com/limits) 有 32 KB 限制，本工程在限制内。
+
+## 需要重编时
+
+在资源管理器打开 `firmware\stm32f103`，点地址栏，输入 `powershell` 并回车。粘贴以下一行。脚本只编译，在 Objects 下新建独立输出目录，最后打印 HEX 路径和 SHA256。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Build-Lite.ps1
+```
+
+若从 GitHub 全新检出，首次构建会自动运行 `Prepare.ps1`。它在 `D:\stm32` 里找唯一的 `5-2*` 文件夹。本机匹配 `5-2选择编码器计次`。也可在第一次编译前指定原工程目录。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Prepare.ps1 -Course "D:\stm32\5-2选择编码器计次"
+```
+
+脚本保留已有工程，发现同名依赖内容不一致会停止。其他电脑需要自己已有的同版教学模板和支持 ARMCC 5 的 Keil。安装目录不同时给 `Build-Lite.ps1` 加 `-Keil "实际安装目录"`。本机不需要安装新软件。
+
+### 手工集成时的核对项
+
+1. 在 5-2 工程的副本上选择 STM32F103C8、Keil.STM32F1xx_DFP 2.2.0、ARMCC 5 和 C99。Flash 起点 `0x08000000`，大小 `0x10000`。RAM 起点 `0x20000000`，大小 `0x5000`。教学 SystemInit 假定 8 MHz 外部晶振、目标 72 MHz，先核对实物。
+2. 保留 Start 下的 `startup_stm32f10x_md.s`、`core_cm3.c/.h`、`stm32f10x.h`、`system_stm32f10x.c/.h`。Library 保留全部课程 SPL 头文件，加入 `misc.c` 与 `stm32f10x_gpio.c`、`stm32f10x_exti.c`、`stm32f10x_rcc.c`。User 保留 `stm32f10x_conf.h`。
+3. 加入本仓库 System、User、Hardware 下的 C 文件及头文件。不要同时编译示例 main、旧中断文件、Delay、旧 OLED、旧按键或旧编码器。当前 SysTick 和 EXTI0/1 由 `Board.c` 接管。
+4. C/C++ 宏为 `STM32F10X_MD,USE_STDPERIPH_DRIVER`，包含路径为 `.\Start;.\Library;.\User;.\System;.\Hardware`。勾选 Create HEX File。IDE 使用目标芯片布局，脚本用等价的 `System/ML01.sct`。脚本读取工程源文件表，编译宏、优化和链接选项由脚本指定。改校准值统一在 `User/Config.h`。
+5. IDE 授权正常时，可以用 Project → Rebuild all target files，检查 0 Error、输出时间和 `Objects/ML01.hex`。若遇 A9555E/C9555E R207，使用上面的 Lite 脚本，不能把旧输出当成当前成功构建。
+
+## 电脑上复查，不接硬件
+
+```powershell
+.\tests\run.cmd
+python .\tests\preview.py
+python .\tests\check_hex.py "本次构建打印的完整 HEX 路径"
+```
+
+前两步使用本机 Visual Studio C 工具与 Python 3，打开 `host-build/preview.png` 看三张放大图。最后一步用同目录 map 核对 HEX。网页回归测试在仓库根目录运行 `node tests/math.test.js`。
+
+## 以后接线确认并允许写入时再做
+
+1. 核对[接线单](WIRING.md)，确认原程序可覆盖或已单独保存。断电接 SWD 与地，按具体设备确认目标参考电压和单一供电。板子按对应说明设置为从主 Flash 启动。先只接已确认的屏幕。
+2. 用现成的 Lite HEX 时，按 [Keil 官方 HEX 下载说明](https://www.keil.com/support/man/docs/uv4cl/uv4cl_fl_hexdownload.htm)新建独立的空下载工程，放在所选 HEX 所在目录。选 STM32F103C8，不添加启动文件。在 Options for Target → Output 将对象目录设为该 HEX 所在目录，Name of Executable 填 `ML01.hex`。此下载工程不用 Build。若 IDE 正常重建了源码工程，也可直接使用该成功构建的源码工程。
+3. 打开 Options for Target → Debug，选择 ST-Link Debugger，在 Settings 中选择 SW。Utilities 使用对应调试驱动，检查 Flash Download 里有适配目标的 STM32F10x 中容量算法，范围覆盖本工程。选择按需擦除、Program、Verify。不要整片擦除或修改保护位。识别不到目标时先检查供电、共地、SWD 两线和端口，暂停写入。
+4. 再次核对文件和板子，获准后才用 Flash → Download。观察日志中的实际文件名、编程成功和 Verify OK。按复位查看边框和曲线。无显示时断电，检查针序、供电、上拉、地址和控制器。不要靠反接或升压排查。
+5. 断电后再加编码器和按键，按[验收表](TEST_REPORT.md)操作。需源码调试时使用与所烧固件一致的 AXF 和源文件，先关闭自动下载，确认调试设置不会改写 Flash。可观察 `app.a100`、`app.stepIndex`、`stats`。暂停 CPU 会漏掉旋钮边沿，测速时不要打断点。
+
+本次没有连接、调试或烧录设备。以上实机步骤待用户确认后验证。
