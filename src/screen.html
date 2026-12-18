@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Lab · ML-01 函数实验仪</title>
+<style>/*STYLE*/</style>
+<main>
+ <section class="body">
+  <button id="next" title="侧键 · 切换函数" aria-label="切换函数"></button>
+  <div class="screen">
+   <header><svg viewBox="0 0 40 32" class="logo"><path d="M3 22C8 22 9 5 15 5S21 27 27 27 32 10 37 10"/></svg>Math Lab <small>ML-01</small><button id="help" title="操作说明"></button><span class="battery"></span></header>
+   <div class="plot"><canvas aria-label="函数坐标系"></canvas><div class="zoom"><button id="plus" title="放大"></button><button id="minus" title="缩小"></button><button id="reset" title="恢复默认视野"></button></div></div>
+   <div class="toolbar"><strong>函数</strong><span id="count"></span><button id="add"></button></div>
+   <div id="list"></div>
+   <div id="params"></div>
+   <button id="conclusion"></button>
+  </div>
+  <div id="knobs"></div>
+ </section>
+ <dialog><div class="heading"><strong></strong><button id="close" title="关闭"></button></div><div id="content"></div></dialog>
+</main>
+<script>/*APP*/</script>
+</html>

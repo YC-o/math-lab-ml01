@@ -1,0 +1,14 @@
+{
+  "name": "math-lab-ml01",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && node build.js",
+    "test": "node tests/math.test.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}
