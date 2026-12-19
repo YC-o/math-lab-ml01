@@ -34,12 +34,15 @@ static int visible_points(const Relation *r, Marker *marks)
 {
     int i, count = 0;
     for (i = 0; i < r->count; ++i) {
-        int64_t x = X0*POINT_UNIT + (int64_t)r->point[i].x*SCALE;
-        int64_t y = Y0*POINT_UNIT - (int64_t)r->point[i].y*SCALE;
-        if (x < 0 || x > (WIDTH-1)*POINT_UNIT ||
-            y < TOP*POINT_UNIT || y > (HEIGHT-1)*POINT_UNIT) continue;
-        marks[count].x = ((int)x + POINT_UNIT/2)/POINT_UNIT;
-        marks[count].y = ((int)y + POINT_UNIT/2)/POINT_UNIT;
+        double x = X0 + r->point[i].x*SCALE;
+        double y = Y0 - r->point[i].y*SCALE;
+        /* Allow only arithmetic roundoff at exact borders (e.g. sqrt(2)^2).
+           Clip before rounding to a pixel, never clamp an outside point. */
+        const double eps = 1e-11;
+        if (x < -eps || x > WIDTH-1+eps || y < TOP-eps || y > HEIGHT-1+eps)
+            continue;
+        marks[count].x = (int)(x+0.5);
+        marks[count].y = (int)(y+0.5);
         ++count;
     }
     return count;

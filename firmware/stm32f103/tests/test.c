@@ -124,6 +124,49 @@ static void test_graph(void)
     puts("graph: all 1999 coefficients OK");
 }
 
+static void check_marker(const Screen *s, int x, int y)
+{
+    int i, j;
+    for (i = -2; i <= 2; ++i) for (j = -2; j <= 2; ++j) {
+        int d = i*i + j*j;
+        if (x+i < 0 || x+i >= WIDTH || y+j < 16 || y+j >= HEIGHT) continue;
+        if (d <= 5) assert(pixel(s,x+i,y+j) == (!d || d >= 4));
+    }
+}
+
+static void test_markers(void)
+{
+    Screen s = {0}, plain = {0};
+    Functions f = {{{100,0,0},{-100,0,200}}};
+    Relation r, none = {0};
+    Relation_Analyze(&f,&r);
+    Graph_Draw(&s,&f,&r);
+    check_marker(&s,52,28);
+    check_marker(&s,76,28);
+    f.curve[1].k = 0;
+    Relation_Analyze(&f,&r);
+    Graph_Draw(&s,&f,&r);
+    check_marker(&s,64,40);
+    f.curve[1].k = 400;
+    Relation_Analyze(&f,&r);
+    Graph_Draw(&s,&f,&r);
+    check_marker(&s,81,16);
+    f.curve[1].k = 401;
+    Relation_Analyze(&f,&r);
+    assert(r.count == 2);
+    Graph_Draw(&s,&f,&r);
+    Graph_Draw(&plain,&f,&none);
+    assert(!memcmp(s.page,plain.page,sizeof s.page));
+    f.curve[0].a = 999;
+    f.curve[1].a = -999;
+    f.curve[1].k = 1;
+    Relation_Analyze(&f,&r);
+    assert(r.count == 2);
+    Graph_Draw(&s,&f,&r);
+    check_marker(&s,64,40);
+    puts("markers: visible, clipped, offscreen and coincident pixels OK");
+}
+
 void test_relation(void);
 
 int main(void)
@@ -132,5 +175,6 @@ int main(void)
     test_encoder();
     test_input();
     test_graph();
+    test_markers();
     return 0;
 }
