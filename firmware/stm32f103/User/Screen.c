@@ -68,8 +68,9 @@ void Screen_Number(Screen *s, int x, int page, int value, int decimals)
     Screen_Text(s, x, page, p);
 }
 
-/* gong, gong, dian, chong, he */
+/* ge, gong, gong, dian, chong, he */
 static const uint8_t han[][9] = {
+    {8,8,4,2,125,2,4,8,8},
     {16,8,68,98,88,64,36,72,16},
     {16,84,52,31,20,31,52,84,16},
     {64,28,20,84,23,22,86,30,64},
@@ -81,11 +82,11 @@ void Screen_Relation(Screen *s, RelationKind kind)
 {
     int i;
     if (kind == COINCIDENT) {
-        memcpy(&s->page[0][108], han[3], 9);
-        memcpy(&s->page[0][119], han[4], 9);
+        memcpy(&s->page[0][108], han[4], 9);
+        memcpy(&s->page[0][119], han[5], 9);
     } else {
-        Screen_Number(s, 89, 0, (int)kind, 0);
-        for (i = 0; i < 3; ++i) memcpy(&s->page[0][97+11*i], han[i], 9);
+        Screen_Number(s, 78, 0, (int)kind, 0);
+        for (i = 0; i < 4; ++i) memcpy(&s->page[0][86+11*i], han[i], 9);
     }
 }
 

@@ -29,6 +29,15 @@ int Key_Poll(Key *key, int down)
     return NONE;
 }
 
+/* Same timing as PB11, but this key never modifies a turn. */
+int Key_PagePoll(Key *key, int down)
+{
+    int event = Key_Poll(key, down);
+    if (event == PRESS) return ADVANCE_PARAM;
+    if (event == SWITCH_FUNCTION) return TOGGLE_PAGE;
+    return NONE;
+}
+
 int Key_Turn(Key *key, int direction)
 {
     if (!key->pressed) return direction;

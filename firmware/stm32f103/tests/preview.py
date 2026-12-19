@@ -3,7 +3,7 @@ from pathlib import Path
 from struct import pack
 from zlib import compress, crc32
 
-folder = max((Path(__file__).resolve().parents[1] / "host-build").glob("v03-*/preview.bin"),
+folder = max((Path(__file__).resolve().parents[1] / "host-build").glob("v04-*/preview.bin"),
              key=lambda p: p.stat().st_mtime_ns).parent
 print(folder / "preview.png")
 data = (folder / "preview.bin").read_bytes()

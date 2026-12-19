@@ -103,7 +103,7 @@ int main(void)
         int i;
         App_Init(&app);
         for (i = 0; i < 48; ++i) {
-            App_Input(&app, i%11 == 0 ? SWITCH_FUNCTION : i%5 == 0 ? NEXT_PARAM : RIGHT);
+            App_Input(&app, i%13 == 1 ? TOGGLE_PAGE : i%11 == 0 ? SWITCH_FUNCTION : i%5 == 0 ? ADVANCE_PARAM : RIGHT);
             App_Draw(&app, &s, 4, 0, 0, 0);
             assert(OLED_Show(&s) && !memcmp(panel, s.page, sizeof panel));
             old = blocks;

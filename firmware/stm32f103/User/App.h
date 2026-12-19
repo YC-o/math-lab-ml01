@@ -4,8 +4,10 @@
 #include "FunctionManager.h"
 #include "RelationAnalyzer.h"
 enum { LEFT = -1, NONE = 0, RIGHT = 1, PRESS, SWITCH_FUNCTION,
-       PREV_PARAM, NEXT_PARAM, KEY_DOWN };
+       PREV_PARAM, NEXT_PARAM, KEY_DOWN, ADVANCE_PARAM, TOGGLE_PAGE };
+typedef enum { GRAPH_PAGE, PARAM_PAGE } Page;
 typedef struct {
+    Page page;
     Functions f;
     Relation relation;
     int selected, slot, stepIndex, count;

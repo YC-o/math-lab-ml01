@@ -7,5 +7,6 @@ typedef struct {
 } Key;
 int Key_Sample(Key *key, int down);
 int Key_Poll(Key *key, int down);
+int Key_PagePoll(Key *key, int down);
 int Key_Turn(Key *key, int direction);
 #endif

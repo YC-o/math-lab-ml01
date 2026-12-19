@@ -7,7 +7,7 @@
 #define LINES (EXTI_Line0 | EXTI_Line1)
 #define CAPACITY 64
 static Encoder encoder;
-static Key key;
+static Key key, pageKey;
 static volatile Diagnostics stats;
 static volatile uint32_t millis;
 static volatile int8_t queue[CAPACITY];
@@ -49,9 +49,13 @@ Diagnostics Board_Read(void)
 
 void SysTick_Handler(void)
 {
+    uint32_t pins = GPIOB->IDR;
+    int event = Key_Poll(&key, !(pins & GPIO_Pin_11));
     ++millis;
-    int event = Key_Poll(&key, !(GPIOB->IDR & GPIO_Pin_11));
     if (event == KEY_DOWN && millis < 100) key.turned = 1; /* consume boot hold */
+    if (event != NONE) push(event);
+    event = Key_PagePoll(&pageKey, !(pins & GPIO_Pin_10));
+    if (millis < 100 && pageKey.pressed) pageKey.turned = 1;
     if (event != NONE) push(event);
 }
 
@@ -83,7 +87,7 @@ void Board_Init(void)
     RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOB | RCC_APB2Periph_AFIO, ENABLE);
     gpio.GPIO_Mode = GPIO_Mode_IPU;
     gpio.GPIO_Speed = GPIO_Speed_2MHz;
-    gpio.GPIO_Pin = GPIO_Pin_0 | GPIO_Pin_1 | GPIO_Pin_11;
+    gpio.GPIO_Pin = GPIO_Pin_0 | GPIO_Pin_1 | GPIO_Pin_10 | GPIO_Pin_11;
     GPIO_Init(GPIOB, &gpio);
     GPIO_EXTILineConfig(GPIO_PortSourceGPIOB, GPIO_PinSource0);
     GPIO_EXTILineConfig(GPIO_PortSourceGPIOB, GPIO_PinSource1);

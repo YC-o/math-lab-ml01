@@ -167,6 +167,98 @@ static void test_markers(void)
     puts("markers: visible, clipped, offscreen and coincident pixels OK");
 }
 
+static int gesture(Key *k, int page, int ms, int turn)
+{
+    int i, result = NONE;
+    for (i = 0; i < ms+20; ++i) {
+        int event = page ? Key_PagePoll(k,i < ms) : Key_Poll(k,i < ms);
+        if (turn && i == 35) result = Key_Turn(k,turn);
+        if (event && event != KEY_DOWN) {
+            assert(!result && i == ms+19);
+            result = event;
+        }
+    }
+    return result;
+}
+
+static void test_controls(void)
+{
+    Key old = {0}, next = {0};
+    App a;
+    int i;
+    App_Init(&a);
+    for (i = 0; i < 40; ++i) assert(!Key_PagePoll(&next,i%2));
+    assert(!Key_PagePoll(&next,0));
+    assert(!gesture(&next,1,19,0) && !gesture(&old,0,19,0));
+    for (i = 0; i < 60; ++i) {
+        App_Input(&a,gesture(&next,1,20,0));
+        assert(a.slot == (i+1)%3 && a.selected == (i+1)%6/3);
+    }
+    for (i = 0; i < 3; ++i) {
+        static const int steps[] = {10,1,100};
+        App_Input(&a,gesture(&old,0,599,0));
+        assert(App_Step(&a) == steps[i]);
+    }
+    App_Input(&a,gesture(&old,0,1000,LEFT));
+    assert(a.slot == 2 && a.selected == F1 && !a.stepIndex);
+    App_Input(&a,gesture(&next,1,600,0));
+    assert(a.page == PARAM_PAGE && a.slot == 2);
+    App_Input(&a,gesture(&old,0,600,0));
+    assert(a.selected == F2 && a.slot == 2);
+    App_Input(&a,Key_Turn(&old,RIGHT));
+    assert(a.f.curve[1].k == 100 && a.relation.kind == DISJOINT);
+    App_Input(&a,gesture(&next,1,599,0));
+    assert(a.selected == F1 && a.slot == 0);
+    App_Input(&a,gesture(&old,0,70,RIGHT));
+    assert(a.slot == 1 && !a.stepIndex);
+    App_Input(&a,gesture(&next,1,3000,0));
+    assert(a.page == GRAPH_PAGE && a.slot == 1);
+    for (i = 0; i < 620; ++i) {
+        App_Input(&a,Key_Poll(&old,i < 600));
+        App_Input(&a,Key_PagePoll(&next,i < 600));
+    }
+    assert(a.page == PARAM_PAGE && a.selected == F2 && a.slot == 1);
+    puts("debounce, rapid, alternate, overlapping, long and chord gestures OK");
+}
+
+static void test_screen(void)
+{
+    static const Functions examples[] = {
+        {{{100,0,0},{100,0,0}}}, {{{100,0,0},{100,0,100}}},
+        {{{100,0,0},{100,200,0}}}, {{{100,0,0},{-100,0,200}}},
+        {{{100,0,0},{-100,0,200}}}, {{{-999,-999,-999},{-999,-999,-999}}}
+    };
+    App a;
+    Screen s = {0}, fresh = {0};
+    int i;
+    FILE *f = fopen("preview.bin","wb");
+    assert(f);
+    App_Init(&a);
+    for (i = 0; i < 6; ++i) {
+        a.f = examples[i];
+        a.page = i < 4 ? GRAPH_PAGE : PARAM_PAGE;
+        a.selected = i%2;
+        a.slot = i%3;
+        a.stepIndex = i%3;
+        Relation_Analyze(&a.f,&a.relation);
+        App_Draw(&a,&s,4,0,0,0);
+        Screen_Clear(&fresh);
+        App_Draw(&a,&fresh,4,0,0,0);
+        assert(!memcmp(s.page,fresh.page,sizeof s.page));
+        if (a.page == PARAM_PAGE) {
+            assert(s.page[3+2*a.slot][4+68*a.selected] == 255);
+            assert(!s.page[3+2*a.slot][4+68*(1-a.selected)]);
+        }
+        assert(fwrite(s.page,1,sizeof s.page,f) == sizeof s.page);
+    }
+    assert(!fclose(f));
+    App_Draw(&a,&s,2,-40,1,0);
+    assert(s.page[4][0] && s.page[5][0]);
+    App_Draw(&a,&s,3,0,0,0);
+    for (i = 2; i < 8; ++i) assert(!s.page[i][0]);
+    puts("page redraw, selection and diagnostics OK");
+}
+
 void test_relation(void);
 
 int main(void)
@@ -176,5 +268,7 @@ int main(void)
     test_input();
     test_graph();
     test_markers();
+    test_controls();
+    test_screen();
     return 0;
 }
