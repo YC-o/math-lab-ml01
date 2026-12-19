@@ -60,19 +60,19 @@ static void test_encoder(void)
 static void test_input(void)
 {
     App a;
-    Key k = {0,0};
+    Key k = {0};
     Encoder e;
     int j;
     App_Init(&a);
-    assert(a.a100 == 50 && App_Step(&a) == 10);
+    assert(a.f.a == 100 && App_Step(&a) == 10);
     Encoder_Init(&e, 0);
     for (j = 0; j < EDGES_PER_CLICK; j++) {
         static const uint8_t forward[] = {1,3,2,0};
         App_Input(&a, Encoder_Update(&e, forward[j]) * ENCODER_SIGN);
     }
-    assert(a.a100 == 60);
+    assert(a.f.a == 110);
     App_Input(&a, LEFT);
-    assert(a.a100 == 50);
+    assert(a.f.a == 100);
     for (j = 0; j < 40; j++) assert(!Key_Sample(&k, j%2 == 0));
     for (j = 0; j < 19; j++) assert(!Key_Sample(&k, 1));
     assert(Key_Sample(&k, 1));
@@ -80,35 +80,85 @@ static void test_input(void)
     assert(App_Step(&a) == 1);
     for (j = 0; j < 5000; j++) assert(!Key_Sample(&k, 1));
     App_Input(&a, RIGHT);
-    assert(a.a100 == 51);
+    assert(a.f.a == 101);
     for (j = 0; j < 19; j++) assert(!Key_Sample(&k, 0));
     assert(!Key_Sample(&k, 1));
     for (j = 0; j < 20; j++) assert(!Key_Sample(&k, 0));
     for (j = 0; j < 20; j++) if (Key_Sample(&k, 1)) App_Input(&a, PRESS);
     assert(App_Step(&a) == 100);
     App_Input(&a, LEFT);
-    assert(a.a100 == -49);
+    assert(a.f.a == 1);
     App_Input(&a, PRESS);
     assert(App_Step(&a) == 10);
     for (j = 0; j < 1100000; j++) App_Input(&a, RIGHT);
-    assert(a.a100 == A_LIMIT && a.count == 999999);
+    assert(a.f.a == COEFF_LIMIT && a.count == 999999);
     for (j = 0; j < 2100000; j++) App_Input(&a, LEFT);
-    assert(a.a100 == -A_LIMIT && a.count == -999999);
+    assert(a.f.a == -COEFF_LIMIT && a.count == -999999);
     puts("interaction, debounce, limits: OK");
+}
+
+static int hold(Key *key, int down, int ms)
+{
+    int result = NONE;
+    while (ms--) {
+        int e = Key_Poll(key, down);
+        if (e != NONE) { assert(result == NONE); result = e; }
+    }
+    return result;
+}
+
+static void test_controls(void)
+{
+    Key k = {0};
+    App a;
+    int i, id, slot;
+    App_Init(&a);
+    assert(a.f.k == 100 && !a.f.b && !a.f.c && !a.f.m);
+    assert(hold(&k, 1, 19) == NONE && hold(&k, 0, 30) == NONE);
+    assert(hold(&k, 1, 599) == KEY_DOWN && hold(&k, 0, 20) == PRESS);
+    assert(hold(&k, 1, 600) == KEY_DOWN);
+    App_Input(&a, hold(&k, 0, 20));
+    assert(a.selected == LINE && a.stepIndex == 0);
+    assert(hold(&k, 1, 1000) == KEY_DOWN);
+    App_Input(&a, Key_Turn(&k, LEFT));
+    assert(a.slot[LINE] == 1 && hold(&k, 0, 20) == NONE);
+    App_Input(&a, Key_Turn(&k, RIGHT));
+    assert(a.f.m == 10 && !a.f.b && a.f.k == 100);
+    Functions_Adjust(&a.f, LINE, 2, 100);
+    assert(!a.f.c && a.f.m == 10 && a.f.k == 100);
+    App_Input(&a, SWITCH_FUNCTION);
+    for (i = 0; i < 3; ++i) {
+        App_Input(&a, LEFT);
+        App_Input(&a, NEXT_PARAM);
+    }
+    assert(!a.slot[QUADRATIC] && a.f.a == 90 && a.f.b == -10 && a.f.c == -10);
+    App_Input(&a, SWITCH_FUNCTION);
+    assert(a.slot[LINE] == 1 && a.f.m == 10 && a.f.k == 100);
+    for (id = 0; id < 2; ++id) {
+        for (slot = 0; slot < Functions_Slots(id); ++slot) {
+            int *v[] = {&a.f.a,&a.f.b,&a.f.c,&a.f.k,&a.f.m};
+            int *target = v[slot + id*3];
+            Functions_Adjust(&a.f, id, slot, INT_MAX);
+            assert(*target == COEFF_LIMIT);
+            Functions_Adjust(&a.f, id, slot, INT_MIN);
+            assert(*target == -COEFF_LIMIT);
+        }
+    }
+    puts("short/long/chord, mapping and independent limits: OK");
 }
 
 static void test_graph(void)
 {
     struct { unsigned before; Screen s; unsigned after; } guard;
-    int a, x, y;
-    assert(sizeof(Screen) == 1024);
-    assert(Math_Quadratic(125, -2) == 500);
-    assert(Math_Quadratic(-999, 129) == -16624359);
+    int a, x, y; Functions f = {0,0,0,0,999};
+    assert(sizeof(guard.s.page) == 1024);
+    assert(Math_Eval(125,0,0,-2,24) == 500);
+    assert(Math_Eval(-999,0,0,129,24) == -16624359);
     guard.before = guard.after = 0xABCDEF01u;
-    for (a = -A_LIMIT; a <= A_LIMIT; ++a) {
+    for (a = -COEFF_LIMIT; a <= COEFF_LIMIT; ++a) {
         Screen *s = &guard.s;
         Screen_Clear(s);
-        Graph_Draw(s, a);
+        f.a = a; Graph_Draw(s, &f);
         assert(guard.before == 0xABCDEF01u && guard.after == 0xABCDEF01u);
         for (x = 0; x < WIDTH; x++) {
             double dx = (x - 64) / 12.0;
@@ -122,7 +172,7 @@ static void test_graph(void)
                     assert(!pixel(s,x,y));
             }
         }
-        if (a == A_LIMIT || a == -A_LIMIT) {
+        if (a == COEFF_LIMIT || a == -COEFF_LIMIT) {
             assert(!pixel(s, 1, 16) && !pixel(s, 1, 63));
         }
     }
@@ -130,6 +180,13 @@ static void test_graph(void)
     Screen_Dot(&guard.s, WIDTH, 0);
     Screen_Dot(&guard.s, 0, HEIGHT);
     assert(guard.before == guard.after && guard.after == 0xABCDEF01u);
+    Functions_Init(&f);
+    Graph_Draw(&guard.s, &f);
+    assert(pixel(&guard.s,52,28) && pixel(&guard.s,73,31));
+    assert(!pixel(&guard.s,76,52) && !pixel(&guard.s,71,33));
+    f.k = 999; f.m = -999;
+    Graph_Draw(&guard.s, &f);
+    assert(pixel(&guard.s,76,42) && !pixel(&guard.s,76,46));
     puts("graph: all 1999 coefficients OK");
 }
 
@@ -138,7 +195,7 @@ static void test_screen(void)
     Screen s, old;
     App a;
     int i;
-    const int coeff[] = {50,0,-49};
+    const int coeff[] = {100,0,-100};
     FILE *f = fopen("preview.bin", "wb");
     assert(f);
     App_Init(&a);
@@ -146,11 +203,12 @@ static void test_screen(void)
     Screen_Check(&s, 1);
     assert(pixel(&s,0,0) && pixel(&s,127,63) && memcmp(&old,&s,sizeof s));
     for (i = 0; i < 3; i++) {
-        a.a100 = coeff[i];
+        a.f.a = coeff[i];
+        a.selected = i == 1 ? LINE : QUADRATIC;
         a.stepIndex = i;
         App_Draw(&a, &s, 4, 0, 0, 0);
         if (i) assert(memcmp(old.page[0],s.page[0],128) && memcmp(old.page[1],s.page[1],128));
-        assert(fwrite(&s,1,sizeof s,f) == sizeof s);
+        assert(fwrite(&s,1,sizeof s.page,f) == sizeof s.page);
         old = s;
     }
     assert(!fclose(f));
@@ -165,6 +223,7 @@ int main(void)
 {
     test_encoder();
     test_input();
+    test_controls();
     test_graph();
     test_screen();
     return 0;

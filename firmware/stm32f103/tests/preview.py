@@ -3,7 +3,9 @@ from pathlib import Path
 from struct import pack
 from zlib import compress, crc32
 
-folder = Path(__file__).resolve().parents[1] / "host-build"
+folder = max((Path(__file__).resolve().parents[1] / "host-build").glob("v03-*/preview.bin"),
+             key=lambda p: p.stat().st_mtime_ns).parent
+print(folder / "preview.png")
 data = (folder / "preview.bin").read_bytes()
 assert len(data) == 3 * 1024
 

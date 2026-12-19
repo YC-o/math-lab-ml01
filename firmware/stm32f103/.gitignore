@@ -3,6 +3,7 @@
 /Library/
 /User/stm32f10x_conf.h
 /ML01.uvprojx
+/ML01-v03.uvprojx
 /*.uvoptx
 /*.uvguix.*
 /DebugConfig/

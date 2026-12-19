@@ -1,4 +1,12 @@
-# Math Lab · ML-01　V0.1
+# Math Lab · ML-01
+
+## STM32 固件 V0.3
+
+V0.3.1 已实现同屏双函数。F1 实线为 ax²+bx+c，F2 虚线为 kx+m。转动调值，按住 PB11 旋转选参数，短按换步长，长按松开切函数。保持 V0.2 接线。ARMCC 5 构建与宿主测试通过，实机待验收。
+
+[固件操作](firmware/stm32f103/README.md) · [测试与资源](firmware/stm32f103/docs/TEST_REPORT.md) · [路线图](ROADMAP.md)
+
+## 网页原型 V0.1
 
 面向初中生的函数实验仪浏览器原型。交互设计参考 ShiJieMath 的教学思路，代码独立实现。无需账号、API、在线字体或运行时依赖。刷新恢复开机状态。
 

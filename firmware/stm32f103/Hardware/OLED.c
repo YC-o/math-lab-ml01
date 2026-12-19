@@ -6,7 +6,6 @@
 /* Software I2C on the course pins. Open drain: SET releases the line. */
 #define SCL GPIO_Pin_8
 #define SDA GPIO_Pin_9
-static Screen sent;
 static int valid;
 
 static void pause_bus(void)
@@ -79,31 +78,27 @@ int OLED_Init(void)
     return write_block(0, init, sizeof(init));
 }
 
-int OLED_Show(const Screen *frame)
+int OLED_Show(Screen *frame)
 {
     int p;
     static const uint8_t on = 0xAF;
     for (p = 0; p < HEIGHT/8; ++p) {
         const uint8_t *src = frame->page[p];
-        uint8_t *old = sent.page[p];
-        int left = 0, right = WIDTH-1;
+        int left = valid ? frame->left[p] : 0;
+        int end = valid ? frame->end[p] : WIDTH;
         uint8_t cursor[3];
-        if (valid) {
-            while (left < WIDTH && src[left] == old[left]) ++left;
-            if (left == WIDTH) continue;
-            while (right > left && src[right] == old[right]) --right;
-        }
+        if (!end) continue;
         cursor[0] = (uint8_t)(0xB0 | p);
         cursor[1] = (uint8_t)(left & 15);
         cursor[2] = (uint8_t)(0x10 | (left >> 4));
         if (!write_block(0, cursor, 3) ||
-            !write_block(0x40, src + left, right - left + 1)) {
+            !write_block(0x40, src + left, end - left)) {
             valid = 0;
             return 0;
         }
-        memcpy(old + left, src + left, right - left + 1);
     }
     if (!valid && !write_block(0, &on, 1)) return 0;
+    memset(frame->end, 0, sizeof(frame->end));
     valid = 1;
     return 1;
 }

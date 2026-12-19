@@ -16,7 +16,7 @@ int main(void)
     /* A key held at reset selects diagnostics without changing the step. */
     while (Board_Millis() < 100) {
         int event = Board_Pop();
-        if (event == PRESS && stage == 4) stage = 2;
+        if (event == KEY_DOWN && stage == 4) stage = 2;
     }
     last = Board_Millis() - 500u;
     for (;;) {
@@ -24,6 +24,7 @@ int main(void)
         Diagnostics d;
         int nextPhase;
         while ((event = Board_Pop()) != NONE) {
+            if (event == KEY_DOWN) continue;
             App_Input(&app, event);
             dirty = 1;
         }

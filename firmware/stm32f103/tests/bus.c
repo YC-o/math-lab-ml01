@@ -1,6 +1,7 @@
 /* Reconstruct bus bytes from the actual driver GPIO transitions. No MCU needed. */
 #include "stm32f10x.h"
 #include "OLED.h"
+#include "App.h"
 #include "Config.h"
 #include <assert.h>
 #include <string.h>
@@ -85,16 +86,31 @@ int main(void)
     assert(OLED_Init() && !on);
     Screen_Check(&s, 0);
     assert(OLED_Show(&s) && on && payload == 1024);
-    assert(!memcmp(panel,&s,sizeof s));
+    assert(!memcmp(panel,s.page,sizeof panel));
     old = blocks;
     assert(OLED_Show(&s) && blocks == old);
     s.page[7][127] ^= 128;
-    assert(OLED_Show(&s) && payload == 1025 && !memcmp(panel,&s,sizeof s));
+    Screen_Changed(&s, 7, 127, panel[7][127]);
+    assert(OLED_Show(&s) && payload == 1025 && !memcmp(panel,s.page,sizeof panel));
     s.page[2][54] ^= 1;
+    Screen_Changed(&s, 2, 54, panel[2][54]);
     nacks = 1;
     assert(!OLED_Show(&s));
     assert(OLED_Init() && OLED_Show(&s) && on);
-    assert(payload == 2049 && !memcmp(panel,&s,sizeof s));
+    assert(payload == 2049 && !memcmp(panel,s.page,sizeof panel));
+    {
+        App app;
+        int i;
+        App_Init(&app);
+        for (i = 0; i < 48; ++i) {
+            App_Input(&app, i%11 == 0 ? SWITCH_FUNCTION : i%5 == 0 ? NEXT_PARAM : RIGHT);
+            App_Draw(&app, &s, 4, 0, 0, 0);
+            assert(OLED_Show(&s) && !memcmp(panel, s.page, sizeof panel));
+            old = blocks;
+            App_Draw(&app, &s, 4, 0, 0, 0);
+            assert(OLED_Show(&s) && old == blocks);
+        }
+    }
     puts("simulated I2C: ACK, retry, full, unchanged and last pixel OK");
     return 0;
 }

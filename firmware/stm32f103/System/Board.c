@@ -50,7 +50,9 @@ Diagnostics Board_Read(void)
 void SysTick_Handler(void)
 {
     ++millis;
-    if (Key_Sample(&key, !(GPIOB->IDR & GPIO_Pin_11))) push(PRESS);
+    int event = Key_Poll(&key, !(GPIOB->IDR & GPIO_Pin_11));
+    if (event == KEY_DOWN && millis < 100) key.turned = 1; /* consume boot hold */
+    if (event != NONE) push(event);
 }
 
 static uint8_t read_ab(void)
@@ -67,7 +69,7 @@ static void edge(void)
     event = Encoder_Update(&encoder, read_ab());
     stats.edges = encoder.edges;
     stats.invalid = encoder.invalid;
-    if (event) push(event);
+    if (event) push(Key_Turn(&key, event));
 }
 
 void EXTI0_IRQHandler(void) { edge(); }

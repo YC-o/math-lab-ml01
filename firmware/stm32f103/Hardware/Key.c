@@ -1,4 +1,5 @@
 #include "Key.h"
+#include "App.h"
 
 /* One sample per millisecond. Qualify release too, never auto-repeat. */
 int Key_Sample(Key *key, int down)
@@ -11,4 +12,26 @@ int Key_Sample(Key *key, int down)
         return key->pressed;
     }
     return 0;
+}
+
+/* Defer the action until release so a chord never changes the step. */
+int Key_Poll(Key *key, int down)
+{
+    int wasDown = key->pressed;
+    if (Key_Sample(key, down)) {
+        key->turned = 0;
+        key->held = 0;
+        return KEY_DOWN;
+    }
+    if (wasDown && key->held < 600) ++key->held;
+    if (wasDown && !key->pressed && !key->turned)
+        return key->held >= 600 ? SWITCH_FUNCTION : PRESS;
+    return NONE;
+}
+
+int Key_Turn(Key *key, int direction)
+{
+    if (!key->pressed) return direction;
+    key->turned = 1;
+    return direction == RIGHT ? NEXT_PARAM : PREV_PARAM;
 }

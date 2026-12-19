@@ -2,7 +2,7 @@
 #include <string.h>
 
 /* Five columns, low bit at top. Only the glyphs used by ML-01. */
-static const char symbols[] = "0123456789.-=:^MLSTEPyaxCOUNDBRIFKG";
+static const char symbols[] = "0123456789.-=:^MLSTEPyaxCOUNDBRIFKGbckm>";
 static const uint8_t font[][5] = {
     {62,81,73,69,62},{0,66,127,64,0},{98,81,73,73,70},{34,65,73,73,54},
     {24,20,18,127,16},{39,69,69,69,57},{60,74,73,73,48},{1,113,9,5,3},
@@ -12,12 +12,22 @@ static const uint8_t font[][5] = {
     {127,73,73,73,65},{127,9,9,9,6},{12,80,80,80,60},{32,84,84,84,120},
     {68,40,16,40,68},{62,65,65,65,34},{62,65,65,65,62},{63,64,64,64,63},
     {127,2,4,8,127},{127,65,65,34,28},{127,73,73,73,54},{127,9,25,41,70},
-    {0,65,127,65,0},{127,9,9,9,1},{127,8,20,34,65},{62,65,73,73,122}
+    {0,65,127,65,0},{127,9,9,9,1},{127,8,20,34,65},{62,65,73,73,122},
+    {127,72,68,68,56},{56,68,68,68,32},{127,16,40,68,0},
+    {124,4,24,4,120},{0,65,34,20,8}
 };
 
 void Screen_Clear(Screen *s)
 {
     memset(s, 0, sizeof(*s));
+    memset(s->end, WIDTH, sizeof(s->end));
+}
+
+void Screen_Changed(Screen *s, int page, int x, uint8_t old)
+{
+    if (s->page[page][x] == old) return;
+    if (!s->end[page] || x < s->left[page]) s->left[page] = (uint8_t)x;
+    if (x >= s->end[page]) s->end[page] = (uint8_t)(x + 1);
 }
 
 void Screen_Dot(Screen *s, int x, int y)

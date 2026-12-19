@@ -7,8 +7,10 @@ if (!$Course) {
     $Course = $choices[0].FullName
 }
 $Course = (Resolve-Path -LiteralPath $Course).Path
-$project = Join-Path $PSScriptRoot 'ML01.uvprojx'
-[xml]$xml = Get-Content -LiteralPath (Join-Path $Course 'Project.uvprojx') -Raw -Encoding UTF8
+$project = Join-Path $PSScriptRoot 'ML01-v03.uvprojx'
+$template = Join-Path $PSScriptRoot 'ML01.uvprojx'
+if (!(Test-Path -LiteralPath $template)) { $template = Join-Path $Course 'Project.uvprojx' }
+[xml]$xml = Get-Content -LiteralPath $template -Raw -Encoding UTF8
 $target = $xml.Project.Targets.Target
 $common = $target.TargetOption.TargetCommonOption
 if ($common.Device -ne 'STM32F103C8' -or $xml.SelectNodes('//Target').Count -ne 1) {
@@ -22,7 +24,7 @@ $groups = [ordered]@{
     Library = 'misc.c stm32f10x_gpio.c stm32f10x_rcc.c stm32f10x_exti.c'
     System = 'Board.c Board.h'
     Hardware = 'OLED.c OLED.h Encoder.c Encoder.h Key.c Key.h'
-    User = 'main.c Config.h App.c App.h Graph.c Graph.h MathEngine.c MathEngine.h Screen.c Screen.h stm32f10x_conf.h'
+    User = 'main.c Config.h App.c App.h FunctionManager.c FunctionManager.h Graph.c Graph.h MathEngine.c MathEngine.h Screen.c Screen.h stm32f10x_conf.h'
 }
 $deps = @($groups.Start.Split(' ') | ForEach-Object { "Start\$_" })
 $deps += @($groups.Library.Split(' ') | ForEach-Object { "Library\$_" })
@@ -42,8 +44,10 @@ foreach ($name in $deps) {
     }
 }
 if (Test-Path -LiteralPath $project) { Write-Host 'Dependencies verified. Existing project retained.'; return }
-$target.TargetName = 'ML01'
-$common.OutputName = 'ML01'
+$target.TargetName = 'ML01-v03'
+$common.OutputName = 'ML01-v03'
+$common.OutputDirectory = '.\Objects\v03\'
+$common.ListingPath = '.\Listings\v03\'
 $common.CreateHexFile = '1'
 $target.TargetOption.Utilities.Flash1.UpdateFlashBeforeDebugging = '0'
 $controls = $target.TargetOption.TargetArmAds.Cads.VariousControls
