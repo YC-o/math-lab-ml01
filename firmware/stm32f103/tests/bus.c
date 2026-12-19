@@ -110,6 +110,12 @@ int main(void)
             App_Draw(&app, &s, 4, 0, 0, 0);
             assert(OLED_Show(&s) && old == blocks);
         }
+        App_Draw(&app, &s, 2, 10, 0, 0);
+        assert(OLED_Show(&s) && !memcmp(panel, s.page, sizeof panel));
+        old = payload;
+        App_Draw(&app, &s, 2, 11, 0, 0);
+        assert(OLED_Show(&s) && !memcmp(panel, s.page, sizeof panel));
+        assert(payload > old && payload-old <= 5);
     }
     puts("simulated I2C: ACK, retry, full, unchanged and last pixel OK");
     return 0;

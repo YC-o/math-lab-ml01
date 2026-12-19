@@ -1,6 +1,7 @@
 #ifndef ML01_SCREEN_H
 #define ML01_SCREEN_H
 #include <stdint.h>
+#include "RelationAnalyzer.h"
 #define WIDTH 128
 #define HEIGHT 64
 typedef struct {
@@ -13,4 +14,5 @@ void Screen_Dot(Screen *s, int x, int y);
 void Screen_Text(Screen *s, int x, int page, const char *text);
 void Screen_Number(Screen *s, int x, int page, int value, int decimals);
 void Screen_Check(Screen *s, int phase);
+void Screen_Relation(Screen *s, RelationKind kind);
 #endif

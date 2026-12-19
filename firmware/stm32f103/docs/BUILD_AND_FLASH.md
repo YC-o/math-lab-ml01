@@ -24,7 +24,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Build-Lite.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Prepare.ps1 -Course "D:\stm32\5-2选择编码器计次"
 ```
 
-脚本保留已有工程，发现同名依赖内容不一致会停止。其他电脑需要自己已有的同版教学模板和支持 ARMCC 5 的 Keil。安装目录不同时给 `Build-Lite.ps1` 加 `-Keil "实际安装目录"`。本机不需要安装新软件。
+脚本保留 V0.2 工程。若已有 V0.3.1 工程，会补入缺少的 RelationAnalyzer 源文件与头文件条目。发现同名课程依赖内容不一致会停止。其他电脑需要自己已有的同版教学模板和支持 ARMCC 5 的 Keil。安装目录不同时给 `Build-Lite.ps1` 加 `-Keil "实际安装目录"`。本机不需要安装新软件。
 
 ### 手工集成时的核对项
 
@@ -42,7 +42,7 @@ python .\tests\preview.py
 python .\tests\check_hex.py "本次构建打印的完整 HEX 路径"
 ```
 
-前两步使用本机 Visual Studio C 工具与 Python 3，打开 最新的 `host-build/v03-*/preview.png` 看三张放大图。最后一步用同目录 map 核对 HEX。网页回归测试在仓库根目录运行 `node tests/math.test.js`。
+前两步使用本机 Visual Studio C 工具与 Python 3，打开最新的 `host-build/v03-*/preview.png` 看六张放大图。最后一步用同目录 map 核对 HEX。网页回归测试在仓库根目录运行 `node tests/math.test.js`。
 
 ## 以后接线确认并允许写入时再做
 

@@ -156,9 +156,52 @@ static void test_controls(void)
     puts("short/long/chord, mapping and independent limits: OK");
 }
 
+/* Replay the board checklist through debounce, chord decoding and App. */
+static void gesture(App *a, Key *k, int ms, int clicks)
+{
+    if (ms) assert(hold(k, 1, ms) == KEY_DOWN);
+    while (clicks) {
+        int dir = clicks > 0 ? RIGHT : LEFT;
+        App_Input(a, Key_Turn(k, dir));
+        clicks -= dir;
+    }
+    if (ms) App_Input(a, hold(k, 0, 20));
+}
+
+static void test_lesson(void)
+{
+    App a;
+    Key k = {0};
+    App_Init(&a);
+    gesture(&a,&k,100,-1);
+    gesture(&a,&k,0,2);
+    gesture(&a,&k,80,0);
+    gesture(&a,&k,0,5);
+    assert(a.f.c == 25 && a.relation.kind == TANGENT);
+    gesture(&a,&k,0,1);
+    assert(a.f.c == 26 && a.relation.kind == DISJOINT);
+    App_Init(&a);
+    gesture(&a,&k,0,-10);
+    assert(a.f.a == 0 && a.relation.kind == LINE_CROSS);
+    gesture(&a,&k,100,1);
+    gesture(&a,&k,0,10);
+    assert(a.f.b == 100 && a.relation.kind == COINCIDENT);
+    gesture(&a,&k,100,1);
+    gesture(&a,&k,0,1);
+    assert(a.f.c == 10 && a.relation.kind == PARALLEL);
+    gesture(&a,&k,700,0);
+    gesture(&a,&k,100,1);
+    gesture(&a,&k,0,1);
+    assert(a.f.m == 10 && a.relation.kind == COINCIDENT);
+    gesture(&a,&k,700,0);
+    assert(a.selected == QUADRATIC && a.slot[QUADRATIC] == 2 && a.f.c == 10);
+    puts("board checklist simulated: OK");
+}
+
 static void test_graph(void)
 {
     struct { unsigned before; Screen s; unsigned after; } guard;
+    Relation none = {0};
     int a, x, y; Functions f = {0,0,0,0,999};
     assert(sizeof(guard.s.page) == 1024);
     assert(Math_Eval(125,0,0,-2,24) == 500);
@@ -167,7 +210,7 @@ static void test_graph(void)
     for (a = -COEFF_LIMIT; a <= COEFF_LIMIT; ++a) {
         Screen *s = &guard.s;
         Screen_Clear(s);
-        f.a = a; Graph_Draw(s, &f);
+        f.a = a; Graph_Draw(s, &f, &none);
         assert(guard.before == 0xABCDEF01u && guard.after == 0xABCDEF01u);
         for (x = 0; x < WIDTH; x++) {
             double dx = (x - 64) / 12.0;
@@ -190,13 +233,71 @@ static void test_graph(void)
     Screen_Dot(&guard.s, 0, HEIGHT);
     assert(guard.before == guard.after && guard.after == 0xABCDEF01u);
     Functions_Init(&f);
-    Graph_Draw(&guard.s, &f);
+    Graph_Draw(&guard.s, &f, &none);
     assert(pixel(&guard.s,52,28) && pixel(&guard.s,73,31));
     assert(!pixel(&guard.s,76,52) && !pixel(&guard.s,71,33));
     f.k = 999; f.m = -999;
-    Graph_Draw(&guard.s, &f);
+    Graph_Draw(&guard.s, &f, &none);
     assert(pixel(&guard.s,76,42) && !pixel(&guard.s,76,46));
     puts("graph: all 1999 coefficients OK");
+}
+
+static void check_marker(const Screen *s, int x, int y)
+{
+    int i, j;
+    for (i = -2; i <= 2; ++i) for (j = -2; j <= 2; ++j) {
+        int d = i*i + j*j;
+        if (x+i < 0 || x+i >= WIDTH || y+j < 16 || y+j >= HEIGHT) continue;
+        if (d <= 5) assert(pixel(s,x+i,y+j) == (!d || d >= 4));
+    }
+}
+
+static void test_markers(void)
+{
+    Screen s, plain;
+    App a;
+    Relation none = {0};
+    int x;
+    Screen_Clear(&s);
+    Screen_Clear(&plain);
+    App_Init(&a);
+    App_Draw(&a, &s, 4, 0, 0, 0);
+    check_marker(&s,64,40);
+    check_marker(&s,76,28);
+    a.f.c = 25;
+    Relation_Analyze(&a.f, &a.relation);
+    Graph_Draw(&s,&a.f,&a.relation);
+    check_marker(&s,70,34);
+    a.f.c = 26;
+    Relation_Analyze(&a.f, &a.relation);
+    Graph_Draw(&s,&a.f,&a.relation);
+    Graph_Draw(&plain,&a.f,&none);
+    assert(!memcmp(s.page[2],plain.page[2],6*WIDTH));
+    a.f.a = 0; a.f.c = 200;
+    Relation_Analyze(&a.f, &a.relation);
+    Graph_Draw(&s,&a.f,&a.relation);
+    check_marker(&s,88,16);
+    for (x = 0; x < WIDTH; ++x) {
+        plain.page[0][x] = s.page[0][x];
+        plain.page[1][x] = s.page[1][x];
+    }
+    a.f.c = 201;
+    Relation_Analyze(&a.f, &a.relation);
+    Graph_Draw(&s,&a.f,&a.relation);
+    Graph_Draw(&plain,&a.f,&none);
+    assert(!memcmp(s.page,plain.page,sizeof s.page));
+    a.f.a = 999; a.f.b = 999; a.f.c = 998; a.f.k = -998;
+    Relation_Analyze(&a.f, &a.relation);
+    assert(a.relation.count == 2 && a.relation.delta == 1);
+    Graph_Draw(&s,&a.f,&a.relation);
+    Graph_Draw(&plain,&a.f,&none);
+    assert(!memcmp(s.page,plain.page,sizeof s.page)); /* both above viewport */
+    a.f.b = 1; a.f.c = a.f.k = 0;
+    Relation_Analyze(&a.f, &a.relation);
+    assert(a.relation.count == 2);
+    Graph_Draw(&s,&a.f,&a.relation);
+    check_marker(&s,64,40); /* two distinct roots round to the same pixel */
+    puts("visible, clipped, offscreen, overlapping and stale markers: OK");
 }
 
 static void test_screen(void)
@@ -204,20 +305,29 @@ static void test_screen(void)
     Screen s, old;
     App a;
     int i;
-    const int coeff[] = {100,0,-100};
+    static const Functions examples[] = {
+        {100,0,0,100,0}, {100,0,25,100,0}, {100,0,50,100,0},
+        {0,-50,0,100,0}, {0,50,0,50,-100}, {0,50,-100,50,-100}
+    };
     FILE *f = fopen("preview.bin", "wb");
     assert(f);
     App_Init(&a);
     Screen_Check(&old, 0);
     Screen_Check(&s, 1);
     assert(pixel(&s,0,0) && pixel(&s,127,63) && memcmp(&old,&s,sizeof s));
-    for (i = 0; i < 3; i++) {
-        a.f.a = coeff[i];
+    for (i = 0; i < 6; i++) {
+        a.f = examples[i];
         Relation_Analyze(&a.f, &a.relation);
-        a.selected = i == 1 ? LINE : QUADRATIC;
-        a.stepIndex = i;
+        a.selected = i >= 3 ? LINE : QUADRATIC;
+        a.slot[QUADRATIC] = i ? 2 : 0;
+        a.slot[LINE] = i == 4 ? 1 : 0;
+        a.stepIndex = i%3;
         App_Draw(&a, &s, 4, 0, 0, 0);
-        if (i) assert(memcmp(old.page[0],s.page[0],128) && memcmp(old.page[1],s.page[1],128));
+        {
+            int x;
+            for (x = 0; x < WIDTH; ++x) assert(!(s.page[0][x] & 128));
+        }
+        if (i) assert(memcmp(&old.page[0][65],&s.page[0][65],63) && memcmp(old.page[1],s.page[1],128));
         assert(fwrite(&s,1,sizeof s.page,f) == sizeof s.page);
         old = s;
     }
@@ -237,7 +347,9 @@ int main(void)
     test_encoder();
     test_input();
     test_controls();
+    test_lesson();
     test_graph();
+    test_markers();
     test_screen();
     return 0;
 }

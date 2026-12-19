@@ -28,8 +28,47 @@ static void span(uint8_t *column, int lo, int hi, int dashed)
         if (!dashed || y%6 < 4) dot(column, y);
 }
 
-void Graph_Draw(Screen *s, const Functions *f)
+typedef struct { int x, y; } Marker;
+
+static int visible_points(const Relation *r, Marker *marks)
 {
+    int i, count = 0;
+    for (i = 0; i < r->count; ++i) {
+        int64_t x = X0*POINT_UNIT + (int64_t)r->point[i].x*SCALE;
+        int64_t y = Y0*POINT_UNIT - (int64_t)r->point[i].y*SCALE;
+        if (x < 0 || x > (WIDTH-1)*POINT_UNIT ||
+            y < TOP*POINT_UNIT || y > (HEIGHT-1)*POINT_UNIT) continue;
+        marks[count].x = ((int)x + POINT_UNIT/2)/POINT_UNIT;
+        marks[count].y = ((int)y + POINT_UNIT/2)/POINT_UNIT;
+        ++count;
+    }
+    return count;
+}
+
+/* Clear the inside of each ring, then overlay both outlines and centers.
+   Nearby roots must not erase one another. */
+static void markers(uint8_t *column, int x, const Marker *marks, int count)
+{
+    int i, y;
+    uint8_t ink[HEIGHT/8] = {0};
+    for (i = 0; i < count; ++i) {
+        int dx = x - marks[i].x;
+        if (dx < -2 || dx > 2) continue;
+        for (y = marks[i].y-2; y <= marks[i].y+2; ++y) {
+            int dy = y - marks[i].y;
+            int d = dx*dx + dy*dy;
+            if (y < TOP || y >= HEIGHT || d > 5) continue;
+            if (!d || d >= 4) dot(ink, y);
+            else column[y/8] &= (uint8_t)~(1u << (y%8));
+        }
+    }
+    for (i = TOP/8; i < HEIGHT/8; ++i) column[i] |= ink[i];
+}
+
+void Graph_Draw(Screen *s, const Functions *f, const Relation *relation)
+{
+    Marker marks[2];
+    int count = visible_points(relation, marks);
     int x, y, p;
     for (x = 0; x < WIDTH; ++x) {
         uint8_t column[HEIGHT/8] = {0};
@@ -48,6 +87,7 @@ void Graph_Draw(Screen *s, const Functions *f)
             y = row(0, f->k, f->m, n);
             if (y >= TOP && y < HEIGHT) dot(column, y);
         }
+        if (count) markers(column, x, marks, count);
         for (p = TOP/8; p < HEIGHT/8; ++p) {
             uint8_t old = s->page[p][x];
             s->page[p][x] = column[p];
