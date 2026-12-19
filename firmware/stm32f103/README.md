@@ -1,6 +1,6 @@
 # ML-01 · 两条抛物线有几个公共点？
 
-STM32F103C8T6 · SPL · 128×64 OLED · V0.4.4 待实机验收
+STM32F103C8T6 · SPL · 128×64 OLED · V0.4.4 稳定版（PB15，已通过实机验收）
 
 [接线核对](docs/WIRING.md) · [编译与烧录](docs/BUILD_AND_FLASH.md) · [交互设计](docs/INTERACTION_DESIGN.md) · [数学设计](docs/MATH_DESIGN.md) · [测试记录](docs/TEST_REPORT.md)
 

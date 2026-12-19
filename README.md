@@ -1,10 +1,10 @@
 # Math Lab · ML-01
 
-## STM32 固件 V0.4 · 双抛物线
+## STM32 固件 V0.4.4 · 双抛物线（当前稳定版）
 
-两条 y=a(x−h)²+k 从完全重合开始，旋钮调值，PB11 控制步长和函数，新增 PB15 轮选六个参数或切页。本地构建和宿主测试通过，实机待验收。[第一次实验](firmware/stm32f103/README.md) · [接线](firmware/stm32f103/docs/WIRING.md) · [测试记录](firmware/stm32f103/docs/TEST_REPORT.md)
+两条 y=a(x−h)²+k 从完全重合开始，旋钮调值，PB11 控制步长和函数，新增 PB15 轮选六个参数或切页。B15 版已通过构建、宿主测试、烧录回读和用户实机验收，稳定标签为 `v0.4.4`。[第一次实验](firmware/stm32f103/README.md) · [接线](firmware/stm32f103/docs/WIRING.md) · [测试记录](firmware/stm32f103/docs/TEST_REPORT.md)
 
-## STM32 固件 V0.3（稳定基线 v0.3.3）
+## STM32 固件 V0.3（上一稳定版 v0.3.3）
 
 V0.3.1 已实现同屏双函数。F1 实线为 ax²+bx+c，F2 虚线为 kx+m。转动调值，按住 PB11 旋转选参数，短按换步长，长按松开切函数。保持 V0.2 接线。ARMCC 5 构建与宿主测试通过，V0.3.3 已通过 ST-Link 烧录回读和实机交互测试。
 
