@@ -24,7 +24,7 @@ $groups = [ordered]@{
     Library = 'misc.c stm32f10x_gpio.c stm32f10x_rcc.c stm32f10x_exti.c'
     System = 'Board.c Board.h'
     Hardware = 'OLED.c OLED.h Encoder.c Encoder.h Key.c Key.h'
-    User = 'main.c Config.h App.c App.h FunctionManager.c FunctionManager.h Graph.c Graph.h MathEngine.c MathEngine.h Screen.c Screen.h stm32f10x_conf.h'
+    User = 'main.c Config.h App.c App.h FunctionManager.c FunctionManager.h RelationAnalyzer.c RelationAnalyzer.h Graph.c Graph.h MathEngine.c MathEngine.h Screen.c Screen.h stm32f10x_conf.h'
 }
 $deps = @($groups.Start.Split(' ') | ForEach-Object { "Start\$_" })
 $deps += @($groups.Library.Split(' ') | ForEach-Object { "Library\$_" })
@@ -43,7 +43,27 @@ foreach ($name in $deps) {
         [IO.File]::Copy($src, $dst, $false)
     }
 }
-if (Test-Path -LiteralPath $project) { Write-Host 'Dependencies verified. Existing project retained.'; return }
+if (Test-Path -LiteralPath $project) {
+    # Upgrade the v0.3.1 file list in place. Preserve local IDE settings.
+    $content = [IO.File]::ReadAllText($project)
+    [xml]$existing = $content
+    $group = $existing.SelectSingleNode("//Group[GroupName='User']")
+    if (!$group) { throw 'No User group in the V0.3 project.' }
+    $anchor = $group.SelectSingleNode("Files/File[FileName='FunctionManager.c']")
+    if (!$anchor) { throw 'Expected a V0.3 project with FunctionManager.c.' }
+    $changed = $false
+    foreach ($file in 'RelationAnalyzer.c','RelationAnalyzer.h') {
+        if ($group.SelectSingleNode("Files/File[FileName='$file']")) { continue }
+        $entry = $anchor.CloneNode($true)
+        $entry.FileName = $file
+        $entry.FilePath = ".\User\$file"
+        if ($file.EndsWith('.h')) { $entry.FileType = '5' }
+        [void]$group.Files.AppendChild($entry)
+        $changed = $true
+    }
+    if (!$changed) { Write-Host 'Dependencies verified. Existing project retained.'; return }
+    $xml = $existing
+} else {
 $target.TargetName = 'ML01-v03'
 $common.OutputName = 'ML01-v03'
 $common.OutputDirectory = '.\Objects\v03\'
@@ -67,6 +87,7 @@ foreach ($name in $groups.Keys) {
         $entry.AppendChild($xml.CreateElement('FileType')).InnerText = "$type"
         $entry.AppendChild($xml.CreateElement('FilePath')).InnerText = ".\$name\$file"
     }
+}
 }
 # Match the legacy uVision XML parser (UTF-8 without a byte order mark).
 $settings = New-Object System.Xml.XmlWriterSettings

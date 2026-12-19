@@ -5,6 +5,7 @@
 void App_Init(App *app)
 {
     Functions_Init(&app->f);
+    Relation_Analyze(&app->f, &app->relation);
     app->selected = QUADRATIC;
     app->slot[QUADRATIC] = app->slot[LINE] = 0;
     app->stepIndex = app->count = 0;
@@ -28,6 +29,7 @@ void App_Input(App *app, int event)
         app->slot[id] = (app->slot[id] + (event == NEXT_PARAM ? 1 : n-1)) % n;
     } else if (event == LEFT || event == RIGHT) {
         Functions_Adjust(&app->f, id, app->slot[id], event * App_Step(app));
+        Relation_Analyze(&app->f, &app->relation);
         if ((event == RIGHT && app->count < 999999) ||
             (event == LEFT && app->count > -999999)) app->count += event;
     }

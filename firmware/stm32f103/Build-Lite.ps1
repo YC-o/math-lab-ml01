@@ -11,6 +11,10 @@ Push-Location $PSScriptRoot
 try {
     if (!(Test-Path .\ML01-v03.uvprojx)) { & .\Prepare.ps1 }
     [xml]$project = Get-Content .\ML01-v03.uvprojx -Raw -Encoding UTF8
+    if (!$project.SelectSingleNode("//File[FileName='RelationAnalyzer.c']")) {
+        & .\Prepare.ps1
+        [xml]$project = Get-Content .\ML01-v03.uvprojx -Raw -Encoding UTF8
+    }
     $outDir = 'Objects\Lite-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
     $null = New-Item -ItemType Directory -Path $outDir
     $objects = @()

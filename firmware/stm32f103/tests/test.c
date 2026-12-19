@@ -113,6 +113,15 @@ static void test_controls(void)
     App a;
     int i, id, slot;
     App_Init(&a);
+    assert(a.relation.kind == TWO_POINTS && a.relation.delta == 10000);
+    App_Input(&a, PREV_PARAM);
+    for (i = 0; i < 2; ++i) App_Input(&a, RIGHT);
+    App_Input(&a, PRESS);
+    for (i = 0; i < 5; ++i) App_Input(&a, RIGHT);
+    assert(a.relation.kind == TANGENT && a.relation.delta == 0);
+    App_Input(&a, RIGHT);
+    assert(a.relation.kind == DISJOINT && a.relation.delta == -400);
+    App_Init(&a);
     assert(a.f.k == 100 && !a.f.b && !a.f.c && !a.f.m);
     assert(hold(&k, 1, 19) == NONE && hold(&k, 0, 30) == NONE);
     assert(hold(&k, 1, 599) == KEY_DOWN && hold(&k, 0, 20) == PRESS);
@@ -204,6 +213,7 @@ static void test_screen(void)
     assert(pixel(&s,0,0) && pixel(&s,127,63) && memcmp(&old,&s,sizeof s));
     for (i = 0; i < 3; i++) {
         a.f.a = coeff[i];
+        Relation_Analyze(&a.f, &a.relation);
         a.selected = i == 1 ? LINE : QUADRATIC;
         a.stepIndex = i;
         App_Draw(&a, &s, 4, 0, 0, 0);
@@ -219,8 +229,11 @@ static void test_screen(void)
     puts("screen: OK");
 }
 
+void test_relation(void);
+
 int main(void)
 {
+    test_relation();
     test_encoder();
     test_input();
     test_controls();
