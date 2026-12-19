@@ -2,7 +2,7 @@
 
 ## STM32 固件 V0.4 · 双抛物线
 
-两条 y=a(x−h)²+k 从完全重合开始，旋钮调值，PB11 控制步长和函数，新增 PB10 轮选六个参数或切页。本地构建和宿主测试通过，实机待验收。[第一次实验](firmware/stm32f103/README.md) · [接线](firmware/stm32f103/docs/WIRING.md) · [测试记录](firmware/stm32f103/docs/TEST_REPORT.md)
+两条 y=a(x−h)²+k 从完全重合开始，旋钮调值，PB11 控制步长和函数，新增 PB15 轮选六个参数或切页。本地构建和宿主测试通过，实机待验收。[第一次实验](firmware/stm32f103/README.md) · [接线](firmware/stm32f103/docs/WIRING.md) · [测试记录](firmware/stm32f103/docs/TEST_REPORT.md)
 
 ## STM32 固件 V0.3（稳定基线 v0.3.3）
 
