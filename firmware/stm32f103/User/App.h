@@ -8,7 +8,7 @@ enum { LEFT = -1, NONE = 0, RIGHT = 1, PRESS, SWITCH_FUNCTION,
 typedef struct {
     Functions f;
     Relation relation;
-    int selected, slot[FUNCTION_COUNT], stepIndex, count;
+    int selected, slot, stepIndex, count;
 } App;
 void App_Init(App *app);
 int App_Step(const App *app);

@@ -5,7 +5,7 @@ if not defined VSCMD_VER (
   for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
 )
 if not exist host-build mkdir host-build
-set "out=host-build\v03-%RANDOM%-%RANDOM%"
+set "out=host-build\v04-%RANDOM%-%RANDOM%"
 mkdir "%out%" || goto fail
 echo Output: %out%
 cd "%out%" || goto fail

@@ -3,7 +3,7 @@
 
 /* Five columns, low bit at top. Only the glyphs used by ML-01. */
 /* ASCII placeholders @ and ! represent delta and unequal on the panel. */
-static const char symbols[] = "0123456789.-=:^MLSTEPyaxCOUNDBRIFKGbckm><@!";
+static const char symbols[] = "0123456789.-=:^MLSTEPyaxCOUNDBRIFKGbckm><@!h";
 static const uint8_t font[][5] = {
     {62,81,73,69,62},{0,66,127,64,0},{98,81,73,73,70},{34,65,73,73,54},
     {24,20,18,127,16},{39,69,69,69,57},{60,74,73,73,48},{1,113,9,5,3},
@@ -16,7 +16,7 @@ static const uint8_t font[][5] = {
     {0,65,127,65,0},{127,9,9,9,1},{127,8,20,34,65},{62,65,73,73,122},
     {127,72,68,68,56},{56,68,68,68,32},{127,16,40,68,0},
     {124,4,24,4,120},{0,65,34,20,8},{8,20,34,65,0},
-    {112,76,67,76,112},{84,52,28,22,21}
+    {112,76,67,76,112},{84,52,28,22,21},{127,8,4,4,120}
 };
 
 void Screen_Clear(Screen *s)
@@ -68,35 +68,25 @@ void Screen_Number(Screen *s, int x, int page, int value, int decimals)
     Screen_Text(s, x, page, p);
 }
 
-/* Nine columns per glyph: jiao, dian, xiang, qie, ping, xing, chong, he. */
-enum { GL_CROSS, GL_POINT, GL_TOUCH, GL_CUT, GL_LEVEL, GL_PARALLEL, GL_SAME, GL_JOIN };
+/* gong, gong, dian, chong, he */
 static const uint8_t han[][9] = {
-    {66,74,38,42,19,42,38,74,66},
+    {16,8,68,98,88,64,36,72,16},
+    {16,84,52,31,20,31,52,84,16},
     {64,28,20,84,23,22,86,30,64},
-    {58,79,26,34,0,127,85,85,127},
-    {4,36,63,20,65,33,31,65,127},
-    {9,11,13,9,127,9,13,11,9},
-    {20,122,5,0,5,5,69,125,4},
     {66,126,107,107,127,107,107,126,66},
     {8,120,84,90,89,90,84,120,8}
 };
 
 void Screen_Relation(Screen *s, RelationKind kind)
 {
-    const char *reason;
-    int first;
-    switch (kind) {
-    case TWO_POINTS: reason = "@>0 2"; first = GL_CROSS; break;
-    case TANGENT:    reason = "@=0";   first = GL_TOUCH; break;
-    case DISJOINT:   reason = "@<0 0"; first = GL_CROSS; break;
-    case LINE_CROSS: reason = "b!k 1"; first = GL_CROSS; break;
-    case PARALLEL:   reason = "b=k c!m"; first = GL_LEVEL; break;
-    case COINCIDENT: reason = "b=k c=m"; first = GL_SAME; break;
-    default: return;
+    int i;
+    if (kind == COINCIDENT) {
+        memcpy(&s->page[0][108], han[3], 9);
+        memcpy(&s->page[0][119], han[4], 9);
+    } else {
+        Screen_Number(s, 89, 0, (int)kind, 0);
+        for (i = 0; i < 3; ++i) memcpy(&s->page[0][97+11*i], han[i], 9);
     }
-    Screen_Text(s, 107 - (int)strlen(reason)*6, 0, reason);
-    memcpy(&s->page[0][108], han[first], 9);
-    memcpy(&s->page[0][119], han[first+1], 9);
 }
 
 void Screen_Check(Screen *s, int phase)

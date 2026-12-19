@@ -1,7 +1,7 @@
 #include "MathEngine.h"
 
-int32_t Math_Eval(int a, int b, int c, int n, int d)
+int64_t Math_Eval(const Parabola *p, int n)
 {
-    /* |result| <= 999 * (129^2 + 129*24 + 24^2) < 21 million. */
-    return (a * n + b * d) * n + c * d * d;
+    int u = 25*n - 6*p->h; /* 600*(x-h), |u| <= 9219 */
+    return (int64_t)p->a * (u*u) + 360000*p->k;
 }

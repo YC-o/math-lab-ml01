@@ -4,11 +4,11 @@
 enum { TOP = 16, X0 = 64, Y0 = 40, SCALE = 12 };
 
 /* x = n / (2*SCALE). Round signed heights to the nearest pixel. */
-static int row(int a, int b, int c, int n)
+static int row(const Parabola *p, int n)
 {
-    int v = Math_Eval(a, b, c, n, 2*SCALE);
-    int d = 400*SCALE;
-    return Y0 - (v + (v < 0 ? -d/2 : d/2)) / d;
+    int64_t v = Math_Eval(p, n);
+    const int d = 36000000/SCALE;
+    return Y0 - (int)((v + (v < 0 ? -d/2 : d/2)) / d);
 }
 
 static void dot(uint8_t *column, int y)
@@ -69,23 +69,24 @@ void Graph_Draw(Screen *s, const Functions *f, const Relation *relation)
 {
     Marker marks[2];
     int count = visible_points(relation, marks);
-    int x, y, p;
+    int x, y, p, id;
+    int left[2] = {row(&f->curve[F1], -2*X0-1), row(&f->curve[F2], -2*X0-1)};
     for (x = 0; x < WIDTH; ++x) {
         uint8_t column[HEIGHT/8] = {0};
         int n = 2*(x-X0);
-        int l = row(f->a, f->b, f->c, n-1);
-        int r = row(f->a, f->b, f->c, n+1);
-        int mid = row(f->a, f->b, f->c, n);
         if ((x-X0)%4 == 0) dot(column, Y0);
         if (x == X0)
             for (y = TOP; y < HEIGHT; y += 4) dot(column, y);
-        span(column, l, mid, 0);
-        span(column, mid, r, 0);
-        if (f->k < -100 || f->k > 100) {
-            span(column, row(0,f->k,f->m,n-1), row(0,f->k,f->m,n+1), 1);
-        } else if (x%6 < 4) {
-            y = row(0, f->k, f->m, n);
-            if (y >= TOP && y < HEIGHT) dot(column, y);
+        for (id = F1; id <= F2; ++id) {
+            const Parabola *curve = &f->curve[id];
+            int mid = row(curve, n);
+            int right = row(curve, n+1);
+            int steep = right-left[id] > 1 || left[id]-right > 1;
+            if (id == F1 || steep || x%6 < 4) {
+                span(column, left[id], mid, id == F2 && steep);
+                span(column, mid, right, id == F2 && steep);
+            }
+            left[id] = right;
         }
         if (count) markers(column, x, marks, count);
         for (p = TOP/8; p < HEIGHT/8; ++p) {
