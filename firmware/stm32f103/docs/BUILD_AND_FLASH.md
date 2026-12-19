@@ -2,15 +2,23 @@
 
 ## 先分清两个按钮
 
-**Build / Rebuild 只在电脑上生成文件。Download 会写芯片，可能覆盖板上原程序。** 本机已通过 ST-Link V2 和 OpenOCD 写入 V0.3.3 并回读验证，继续实机测试无需重新下载。接线核实、旧程序是否需要保留及本次写入得到确认前，不点 Download，也不点 Start Debug。准备工程与电脑测试都可以不插 ST-Link。
+**Build / Rebuild 只在电脑上生成文件。Download 会写芯片，可能覆盖板上原程序。** 已验证的板上基线为 V0.3.3。本次 V0.4.4 仅完成电脑构建和测试，用户负责烧录与实机验收。接线核实、旧程序是否需要保留及本次写入得到确认前，不点 Download，也不点 Start Debug。准备工程与电脑测试都可以不插 ST-Link。
 
 ## 你现在已经有的文件
 
-- 本机目录 `firmware/stm32f103`。双击该目录下 `ML01-v03.uvprojx` 可以看工程。无须去教学目录改代码。
+- 本机目录 `firmware/stm32f103`。双击该目录下 `ML01-v03.uvprojx` 可以看工程。V0.4 继续使用这个本地工程及原有源文件列表。工程名保留 v03，实际版本看 Git 分支和本次 HEX 校验值。
 - 已成功生成的 HEX 在 `Objects/Lite-日期-时间-毫秒/ML01.hex`。同目录有调试用 AXF 和检查内存的 map。选有完整输出和成功记录的那次，失败的目录没有可用固件。
 - 本机 µVision 默认的 MDK Plus 遇到许可证读取错误。**当前可用的是下面的 Lite 脚本**，直接调用同一套 Keil 安装中的 ARMCC 5、ARMASM、ARMLINK、FROMELF。无需改注册表或许可证。此版本 [MDK-Lite](https://www2.keil.com/limits) 有 32 KB 限制，本工程在限制内。
 
 ## 需要重编时
+
+本机已准备好 Keil 工程。在数学机工作区根目录运行固定入口即可。对照[测试记录](TEST_REPORT.md)确认资源、地址、版本和 HEX。只有同一次构建的文件才应直接按记录核对哈希。
+
+```powershell
+C:\Users\fjccy\.codex\ml01-tools\ML01-R2.exe build
+```
+
+### 在已有课程模板的环境中复现
 
 在资源管理器打开 `firmware\stm32f103`，点地址栏，输入 `powershell` 并回车。粘贴以下一行。脚本只编译，在 Objects 下新建独立输出目录，最后打印 HEX 路径和 SHA256。
 
@@ -42,7 +50,7 @@ python .\tests\preview.py
 python .\tests\check_hex.py "本次构建打印的完整 HEX 路径"
 ```
 
-前两步使用本机 Visual Studio C 工具与 Python 3，打开最新的 `host-build/v03-*/preview.png` 看六张放大图。最后一步用同目录 map 核对 HEX。网页回归测试在仓库根目录运行 `node tests/math.test.js`。
+前两步使用本机 Visual Studio C 工具与 Python 3，打开最新的 `host-build/v04-*/preview.png` 看六张放大图。最后一步用同目录 map 核对 HEX。网页回归测试在仓库根目录运行 `node tests/math.test.js`。
 
 ## 以后接线确认并允许写入时再做
 
@@ -50,6 +58,6 @@ python .\tests\check_hex.py "本次构建打印的完整 HEX 路径"
 2. 用现成的 Lite HEX 时，按 [Keil 官方 HEX 下载说明](https://www.keil.com/support/man/docs/uv4cl/uv4cl_fl_hexdownload.htm)新建独立的空下载工程，放在所选 HEX 所在目录。选 STM32F103C8，不添加启动文件。在 Options for Target → Output 将对象目录设为该 HEX 所在目录，Name of Executable 填 `ML01.hex`。此下载工程不用 Build。若 IDE 正常重建了源码工程，也可直接使用该成功构建的源码工程。
 3. 打开 Options for Target → Debug，选择 ST-Link Debugger，在 Settings 中选择 SW。Utilities 使用对应调试驱动，检查 Flash Download 里有适配目标的 STM32F10x 中容量算法，范围覆盖本工程。选择按需擦除、Program、Verify。不要整片擦除或修改保护位。识别不到目标时先检查供电、共地、SWD 两线和端口，暂停写入。
 4. 再次核对文件和板子，获准后才用 Flash → Download。观察日志中的实际文件名、编程成功和 Verify OK。按复位查看边框和曲线。无显示时断电，检查针序、供电、上拉、地址和控制器。不要靠反接或升压排查。
-5. 断电后再加编码器和按键，按[验收表](TEST_REPORT.md)操作。需源码调试时使用与所烧固件一致的 AXF 和源文件，先关闭自动下载，确认调试设置不会改写 Flash。可观察 `app.f.a`、`app.stepIndex`、`stats`。暂停 CPU 会漏掉旋钮边沿，测速时不要打断点。
+5. 断电后再加编码器和按键，按[验收表](TEST_REPORT.md)操作。需源码调试时使用与所烧固件一致的 AXF 和源文件，先关闭自动下载，确认调试设置不会改写 Flash。可观察 `app.f.curve[0].a`、`app.stepIndex`、`stats`。暂停 CPU 会漏掉旋钮边沿，测速时不要打断点。
 
 V0.2 历史实测使用 Keil Lite 构建和 OpenOCD 0.12.0 经 ST-Link V2 下载、回读、复位，结果见[测试记录](TEST_REPORT.md)。上面的 µVision 下载流程未在本机实测。

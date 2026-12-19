@@ -6,6 +6,7 @@
 #include <assert.h>
 #include <string.h>
 #include <stdio.h>
+#include <time.h>
 
 GPIO_TypeDef port;
 static unsigned active, bits, byte, size, nacks, blocks, payload;
@@ -116,6 +117,40 @@ int main(void)
         App_Draw(&app, &s, 2, 11, 0, 0);
         assert(OLED_Show(&s) && !memcmp(panel, s.page, sizeof panel));
         assert(payload > old && payload-old <= 5);
+    }
+    {
+        App a;
+        int i;
+        clock_t start;
+        App_Init(&a);
+        App_Draw(&a,&s,4,0,0,0);
+        assert(OLED_Show(&s));
+        old = payload;
+        App_Input(&a,PRESS);
+        App_Draw(&a,&s,4,0,0,0);
+        assert(OLED_Show(&s) && payload-old < 24);
+        printf("step payload: %u bytes\n",payload-old);
+        old = payload;
+        App_Input(&a,RIGHT);
+        App_Draw(&a,&s,4,0,0,0);
+        assert(OLED_Show(&s) && payload-old < 512);
+        printf("graph adjustment payload: %u bytes\n",payload-old);
+        App_Input(&a,TOGGLE_PAGE);
+        App_Draw(&a,&s,4,0,0,0);
+        assert(OLED_Show(&s));
+        old = payload;
+        App_Input(&a,RIGHT);
+        App_Draw(&a,&s,4,0,0,0);
+        assert(OLED_Show(&s) && payload-old <= 30);
+        printf("parameter adjustment payload: %u bytes\n",payload-old);
+        App_Input(&a,TOGGLE_PAGE);
+        start = clock();
+        for (i = 0; i < 50000; ++i) {
+            App_Input(&a,i%2 ? LEFT : RIGHT);
+            App_Draw(&a,&s,4,0,0,0);
+        }
+        printf("host edit + redraw (no I2C): %.2f us/frame\n",
+               (clock()-start)*1000000.0/CLOCKS_PER_SEC/50000);
     }
     puts("simulated I2C: ACK, retry, full, unchanged and last pixel OK");
     return 0;

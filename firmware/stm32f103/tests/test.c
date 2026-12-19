@@ -54,6 +54,12 @@ static void test_encoder(void)
         }
         assert(e.edges == ENCODER_SIGN * 40000 && !e.invalid);
     }
+    Encoder_Init(&e,0);
+    for (i = 0; i < 10000; ++i) {
+        assert(turn(&e,EDGES_PER_CLICK == 4 ? "1320" : "13") == ENCODER_SIGN);
+        assert(turn(&e,EDGES_PER_CLICK == 4 ? "2310" : "10") == -ENCODER_SIGN);
+    }
+    assert(!e.edges && !e.invalid);
     puts("encoder: OK");
 }
 
@@ -164,6 +170,20 @@ static void test_markers(void)
     assert(r.count == 2);
     Graph_Draw(&s,&f,&r);
     check_marker(&s,64,40);
+    f.curve[0].a = 2;
+    f.curve[1].a = 1;
+    f.curve[0].h = f.curve[1].h = -999;
+    f.curve[1].k = 22;
+    Relation_Analyze(&f,&r);
+    assert(r.count == 2 && r.point[0].x < -6);
+    Graph_Draw(&s,&f,&r);
+    check_marker(&s,0,35);
+    f.curve[1].k = 21;
+    Relation_Analyze(&f,&r);
+    assert(r.count == 2);
+    Graph_Draw(&s,&f,&r);
+    Graph_Draw(&plain,&f,&none);
+    assert(!memcmp(s.page,plain.page,sizeof s.page));
     puts("markers: visible, clipped, offscreen and coincident pixels OK");
 }
 
