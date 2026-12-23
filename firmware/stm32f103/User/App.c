@@ -126,7 +126,7 @@ static void menu_row(const App *a, Screen *s, int row)
     int i = row-3;
     int live = a->f.count != 0;
     if (a->page == ABOUT_PAGE) {
-        if (!row) Screen_Text(s, 18, row, "ML-01 V1.0.6 RC");
+        if (!row) Screen_Text(s, 18, row, "ML-01 V1.0");
         if (row == 2) Screen_Text(s, 0, row, "11 STEP / HOLD FUNC");
         if (row == 3) Screen_Text(s, 0, row, "15 NEXT / HOLD PAGE");
         if (row == 4) Screen_Text(s, 0, row, "15 HOLD 2S FOR MENU");

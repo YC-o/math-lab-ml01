@@ -361,6 +361,35 @@ static void test_controls(void)
     puts("debounce, rapid, alternate, overlapping, long and chord gestures OK");
 }
 
+static void test_about(void)
+{
+    App a;
+    Screen s = {0}, expected = {0}, menu = {0};
+    FILE *f;
+    int i;
+    const int back[] = {PRESS, ADVANCE_PARAM};
+    App_Init(&a);
+    App_Input(&a,RIGHT);
+    App_Draw(&a,&menu,4,0,0,0);
+    Screen_Text(&expected,18,0,"ML-01 V1.0");
+    for (i = 0; i < 2; ++i) {
+        App_Input(&a,PRESS);
+        assert(a.page == ABOUT_PAGE);
+        App_Draw(&a,&s,4,0,0,0);
+        assert(!memcmp(s.page[0],expected.page[0],WIDTH));
+        if (!i) {
+            f = fopen("about.bin","wb");
+            assert(f && fwrite(s.page,1,sizeof s.page,f) == sizeof s.page);
+            assert(!fclose(f));
+        }
+        App_Input(&a,back[i]);
+        assert(a.page == MAIN_PAGE && a.cursor == 1);
+        App_Draw(&a,&s,4,0,0,0);
+        assert(!memcmp(s.page,menu.page,sizeof s.page));
+    }
+    puts("ABOUT V1.0, PB11/PB15 menu return and focus OK");
+}
+
 static void test_screen(void)
 {
     App a;
@@ -439,6 +468,7 @@ int main(int argc, char **argv)
     test_graph();
     test_markers();
     test_controls();
+    test_about();
     test_screen();
     return 0;
 }

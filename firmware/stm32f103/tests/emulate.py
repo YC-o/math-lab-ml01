@@ -74,8 +74,19 @@ def start(n, *types):
         events(*([1]*kind), 2)
 
 
+about = Path(sys.argv[2]).with_name("about.bin").read_bytes()
 call("App_Init", app)
 compare(0)
+events(1)
+for back in (2, 7):  # short PB11 and PB15
+    events(2)
+    call("App_Draw", app, frame, 4, 0)
+    assert cpu.mem_read(frame, 1024) == about, "ABOUT"
+    events(back, -1)
+    compare(0)
+    events(1)
+events(-1)
+print("Cortex-M3 HEX: ABOUT V1.0 and both return paths matched")
 events(2,-1)
 compare(1)
 events(2,2,1)
