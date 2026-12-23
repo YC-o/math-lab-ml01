@@ -4,7 +4,7 @@
 
 从 `v0.4.4` 派生的 `firmware/v1.0-function-workbench`。STM32F103C8T6 上可自由组合 1～3 条一次、顶点式二次或反比例函数。原旋钮和两键即可完成配置、调参、查看公共点和返回菜单。无需新增硬件。
 
-**候选版已通过宿主测试、Keil 构建与 ARM 应用层仿真，等待实机验收。** 现有稳定标签保持不变。Flash 13,976 B，静态 SRAM 3,000 B。
+**候选版已通过宿主测试、Keil 构建、ARM 应用层仿真、烧录回读和 8 项实机验收。** 正式版尚未发布。Flash 13,976 B，静态 SRAM 3,000 B。
 
 [第一次实验](firmware/stm32f103/README.md) · [操作](firmware/stm32f103/docs/INTERACTION_DESIGN.md) · [数学引擎](firmware/stm32f103/docs/MATH_ENGINE.md) · [构建及 HEX 校验](firmware/stm32f103/docs/BUILD_AND_FLASH.md) · [报告与验收单](firmware/stm32f103/docs/TEST_REPORT.md)
 

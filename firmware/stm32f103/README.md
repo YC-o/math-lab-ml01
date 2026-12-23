@@ -1,6 +1,6 @@
 # ML-01 · 第一次三函数实验
 
-STM32F103C8T6 · SPL 3.5.0 · 128×64 OLED · V1.0.6 RC（已烧录并回读核验，待实机验收）
+STM32F103C8T6 · SPL 3.5.0 · 128×64 OLED · V1.0.6 RC（烧录回读和 8 项实机验收通过）
 
 [接线核对](docs/WIRING.md) · [编译与烧录](docs/BUILD_AND_FLASH.md) · [交互设计](docs/INTERACTION_DESIGN.md) · [数学引擎](docs/MATH_ENGINE.md) · [测试与验收](docs/TEST_REPORT.md)
 
