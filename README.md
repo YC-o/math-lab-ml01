@@ -1,20 +1,20 @@
 # Math Lab · ML-01
 
-## V1.0.6 RC · 通用函数实验平台
+## V1.0 · 通用函数实验平台
 
 从 `v0.4.4` 派生的 `firmware/v1.0-function-workbench`。STM32F103C8T6 上可自由组合 1～3 条一次、顶点式二次或反比例函数。原旋钮和两键即可完成配置、调参、查看公共点和返回菜单。无需新增硬件。
 
-**候选版已通过宿主测试、Keil 构建、ARM 应用层仿真、烧录回读和 8 项实机验收。** 正式版尚未发布。Flash 13,976 B，静态 SRAM 3,000 B。
+**正式标签 `v1.0.0`，设备 ABOUT 显示 `ML-01 V1.0`。** 功能冻结于通过 8 项实机验收的 V1.0.6 RC。正式固件仅更新版本文字，已通过宿主回归、Keil 重建和 ARM 应用层仿真。Flash 13,972 B，静态 SRAM 3,000 B。
 
 [第一次实验](firmware/stm32f103/README.md) · [操作](firmware/stm32f103/docs/INTERACTION_DESIGN.md) · [数学引擎](firmware/stm32f103/docs/MATH_ENGINE.md) · [构建及 HEX 校验](firmware/stm32f103/docs/BUILD_AND_FLASH.md) · [报告与验收单](firmware/stm32f103/docs/TEST_REPORT.md)
 
 ![12 张固件帧缓冲预览](firmware/stm32f103/docs/v1.0.6-preview.png)
 
-## STM32 固件 V0.4.4 · 双抛物线（当前稳定版）
+## STM32 固件 V0.4.4 · 双抛物线（历史稳定版）
 
 两条 y=a(x−h)²+k 从完全重合开始，旋钮调值，PB11 控制步长和函数，新增 PB15 轮选六个参数或切页。B15 版已通过构建、宿主测试、烧录回读和用户实机验收，稳定标签为 `v0.4.4`。[旧版操作](https://github.com/YC-o/math-lab-ml01/blob/v0.4.4/firmware/stm32f103/README.md) · [接线](firmware/stm32f103/docs/WIRING.md) · [测试记录](firmware/stm32f103/docs/TEST_REPORT.md)
 
-## STM32 固件 V0.3（上一稳定版 v0.3.3）
+## STM32 固件 V0.3（历史稳定版 v0.3.3）
 
 V0.3.1 已实现同屏双函数。F1 实线为 ax²+bx+c，F2 虚线为 kx+m。转动调值，按住 PB11 旋转选参数，短按换步长，长按松开切函数。保持 V0.2 接线。ARMCC 5 构建与宿主测试通过，V0.3.3 已通过 ST-Link 烧录回读和实机交互测试。
 

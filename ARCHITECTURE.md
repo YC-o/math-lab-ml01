@@ -1,6 +1,6 @@
 # ML-01 软件架构
 
-## STM32 V1.0.6 RC
+## STM32 V1.0
 
 基线 V0.4.4 的两个固定 Parabola、单个共享参数位置和二次判别式已拆开。原来的 Board、Encoder、OLED、链接布局和 Keil 工程文件表保留。以下路径相对 firmware/stm32f103。
 
