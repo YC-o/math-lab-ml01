@@ -23,7 +23,7 @@ int Key_Poll(Key *key, int down)
         key->held = 0;
         return KEY_DOWN;
     }
-    if (wasDown && key->held < 600) ++key->held;
+    if (wasDown && key->held < 2000) ++key->held;
     if (wasDown && !key->pressed && !key->turned)
         return key->held >= 600 ? SWITCH_FUNCTION : PRESS;
     return NONE;
@@ -34,7 +34,7 @@ int Key_PagePoll(Key *key, int down)
 {
     int event = Key_Poll(key, down);
     if (event == PRESS) return ADVANCE_PARAM;
-    if (event == SWITCH_FUNCTION) return TOGGLE_PAGE;
+    if (event == SWITCH_FUNCTION) return key->held >= 2000 ? HOME : TOGGLE_PAGE;
     return NONE;
 }
 

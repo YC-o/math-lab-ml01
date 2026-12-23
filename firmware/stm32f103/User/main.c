@@ -25,11 +25,12 @@ int main(void)
         int nextPhase;
         while ((event = Board_Pop()) != NONE) {
             if (event == KEY_DOWN) continue;
+            if (stage == 2 && event != LEFT && event != RIGHT) continue;
             App_Input(&app, event);
             dirty = 1;
         }
         now = Board_Millis();
-        if (stage == 1 || (phase != 2 && now < 1300u)) nextPhase = (int)((now / 500u) % 2u);
+        if (stage == 1 || (stage != 4 && phase != 2 && now < 1300u)) nextPhase = (int)((now / 500u) % 2u);
         else nextPhase = 2;
         if (nextPhase != phase) {
             phase = nextPhase;

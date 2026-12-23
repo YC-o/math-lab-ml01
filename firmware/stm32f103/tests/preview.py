@@ -1,13 +1,13 @@
-"""Render six actual test framebuffers as one lossless PNG."""
+"""Render twelve actual test framebuffers as one lossless PNG."""
 from pathlib import Path
 from struct import pack
 from zlib import compress, crc32
 
-folder = max((Path(__file__).resolve().parents[1] / "host-build").glob("v04-*/preview.bin"),
+folder = max((Path(__file__).resolve().parents[1] / "host-build").glob("v10-*/preview.bin"),
              key=lambda p: p.stat().st_mtime_ns).parent
 print(folder / "preview.png")
 data = (folder / "preview.bin").read_bytes()
-assert len(data) == 6 * 1024
+assert len(data) == 12 * 1024
 
 
 def chunk(tag, body):
@@ -27,7 +27,7 @@ def color(x, y):
 scale = 3
 width = 128 * 3 + 8
 rows = bytearray()
-height = 132
+height = 268
 for y in range(height):
     line = b"".join(color(x, y) * scale for x in range(width))
     rows.extend((b"\0" + line) * scale)

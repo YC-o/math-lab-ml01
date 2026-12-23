@@ -3,7 +3,7 @@
 
 /* Five columns, low bit at top. Only the glyphs used by ML-01. */
 /* ASCII placeholders @ and ! represent delta and unequal on the panel. */
-static const char symbols[] = "0123456789.-=:^MLSTEPyaxCOUNDBRIFKGbckm><@!h";
+static const char symbols[] = "0123456789.-=:^MLSTEPyaxCOUNDBRIFKGbckm><@!hAHVWXQY/";
 static const uint8_t font[][5] = {
     {62,81,73,69,62},{0,66,127,64,0},{98,81,73,73,70},{34,65,73,73,54},
     {24,20,18,127,16},{39,69,69,69,57},{60,74,73,73,48},{1,113,9,5,3},
@@ -16,7 +16,9 @@ static const uint8_t font[][5] = {
     {0,65,127,65,0},{127,9,9,9,1},{127,8,20,34,65},{62,65,73,73,122},
     {127,72,68,68,56},{56,68,68,68,32},{127,16,40,68,0},
     {124,4,24,4,120},{0,65,34,20,8},{8,20,34,65,0},
-    {112,76,67,76,112},{84,52,28,22,21},{127,8,4,4,120}
+    {112,76,67,76,112},{84,52,28,22,21},{127,8,4,4,120},
+    {126,9,9,9,126},{127,8,8,8,127},{31,32,64,32,31},{63,64,56,64,63},
+    {99,20,8,20,99},{62,65,81,33,94},{7,8,112,8,7},{32,16,8,4,2}
 };
 
 void Screen_Clear(Screen *s)
@@ -81,7 +83,9 @@ static const uint8_t han[][9] = {
 void Screen_Relation(Screen *s, RelationKind kind)
 {
     int i;
-    if (kind == COINCIDENT) {
+    if (kind == PUNCTURED) {
+        Screen_Text(s, 70, 0, "SAME x!0");
+    } else if (kind == COINCIDENT) {
         memcpy(&s->page[0][108], han[4], 9);
         memcpy(&s->page[0][119], han[5], 9);
     } else {

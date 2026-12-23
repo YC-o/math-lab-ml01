@@ -123,6 +123,15 @@ int main(void)
         int i;
         clock_t start;
         App_Init(&a);
+        App_Input(&a,PRESS);
+        App_Input(&a,LEFT);
+        App_Input(&a,PRESS);
+        App_Input(&a,RIGHT);
+        App_Input(&a,PRESS);
+        App_Input(&a,LEFT);
+        App_Input(&a,PRESS);
+        App_Input(&a,PRESS);
+        assert(a.page == GRAPH_PAGE && a.f.count == 3);
         App_Draw(&a,&s,4,0,0,0);
         assert(OLED_Show(&s));
         old = payload;
@@ -144,6 +153,30 @@ int main(void)
         assert(OLED_Show(&s) && payload-old <= 30);
         printf("parameter adjustment payload: %u bytes\n",payload-old);
         App_Input(&a,TOGGLE_PAGE);
+        App_Draw(&a,&s,4,0,0,0);
+        assert(OLED_Show(&s) && !memcmp(panel,s.page,sizeof panel));
+        {
+            unsigned total = 0, peak = 0;
+            int j;
+            /* Measure data bytes while editing all three curves and focusing
+               each pair. Require the physical driver stream to match RAM. */
+            for (j = 0; j < 3; ++j) {
+                for (i = 0; i < 100; ++i) {
+                    unsigned bytes;
+                    old = payload;
+                    App_Input(&a,i%20 < 10 ? LEFT : RIGHT);
+                    App_Draw(&a,&s,4,0,0,0);
+                    assert(OLED_Show(&s) && !memcmp(panel,s.page,sizeof panel));
+                    bytes = payload-old;
+                    total += bytes;
+                    if (peak < bytes) peak = bytes;
+                }
+                App_Input(&a,SWITCH_FUNCTION);
+                App_Draw(&a,&s,4,0,0,0);
+                assert(OLED_Show(&s) && !memcmp(panel,s.page,sizeof panel));
+            }
+            printf("300 graph edits, data mean %.2f peak %u bytes\n",total/300.0,peak);
+        }
         start = clock();
         for (i = 0; i < 50000; ++i) {
             App_Input(&a,i%2 ? LEFT : RIGHT);

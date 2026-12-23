@@ -3,14 +3,13 @@
 #include "FunctionManager.h"
 #include <stdint.h>
 
-typedef enum { DISJOINT, ONE_POINT, TWO_POINTS, COINCIDENT } RelationKind;
+typedef enum { DISJOINT, ONE_POINT, TWO_POINTS, THREE_POINTS,
+               COINCIDENT, PUNCTURED } RelationKind;
 typedef struct { double x, y; } Point;
 typedef struct {
     RelationKind kind;
-    int64_t delta; /* quarter discriminant in t = 100*x */
     int count;
-    Point point[2]; /* first count entries, ascending x */
+    Point point[3]; /* distinct isolated points in ascending x */
 } Relation;
-
-void Relation_Analyze(const Functions *f, Relation *out);
+void Relation_Analyze(const Function *p, const Function *q, Relation *out);
 #endif

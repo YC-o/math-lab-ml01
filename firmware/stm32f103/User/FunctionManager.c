@@ -1,22 +1,42 @@
 #include "FunctionManager.h"
 
-void Functions_Init(Functions *f)
+const FunctionSpec specs[TYPE_COUNT] = {
+    {"LINEAR", "kb", 2}, {"QUADRATIC", "ahk", 3}, {"INVERSE", "c", 1}
+};
+
+void Functions_Create(Functions *f, int count, const FunctionType types[])
 {
     int i;
-    for (i = 0; i < FUNCTION_COUNT; ++i) {
-        f->curve[i].a = 100;
-        f->curve[i].h = f->curve[i].k = 0;
+    f->count = count;
+    for (i = 0; i < count; ++i) {
+        Function *p = &f->curve[i];
+        p->type = types[i];
+        p->style = (Style)i;
+        p->visible = 1;
+        p->slot = 0;
+        p->value[0] = 100;
+        p->value[1] = p->value[2] = 0;
     }
 }
 
-void Functions_Adjust(Functions *f, int selected, int slot, int delta)
+int Function_Adjust(Function *p, int delta)
 {
-    Parabola *p;
-    int *v;
-    if ((unsigned)selected >= FUNCTION_COUNT || (unsigned)slot >= PARAM_COUNT) return;
-    p = &f->curve[selected];
-    v = slot == 0 ? &p->a : slot == 1 ? &p->h : &p->k;
-    if (delta > COEFF_LIMIT - *v) *v = COEFF_LIMIT;
-    else if (delta < -COEFF_LIMIT - *v) *v = -COEFF_LIMIT;
-    else *v += delta;
+    int *value = &p->value[p->slot], old = *value;
+    if (delta > COEFF_LIMIT - old) *value = COEFF_LIMIT;
+    else if (delta < -COEFF_LIMIT - old) *value = -COEFF_LIMIT;
+    else *value += delta;
+    return old != *value;
+}
+
+void Function_Select(Function *p, int direction)
+{
+    int n = specs[p->type].count;
+    p->slot = (p->slot + n + direction) % n;
+}
+
+int Function_Ink(Style style, int position)
+{
+    if (style == DASH) return position%7 < 4;
+    if (style == DOT) return position%3 == 0;
+    return 1;
 }
